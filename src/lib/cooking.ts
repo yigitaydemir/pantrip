@@ -114,11 +114,11 @@ export function dishesForTonight(state: AppState, dishes: Dish[]): DishEvaluatio
 /** Time chips on F3, with the labels from the paper prototype. */
 export const TIME_CHOICES: { minutes: TimeLimit; label: string }[] = [
   { minutes: 15, label: "15 min" },
-  { minutes: 30, label: "< 30 min" },
+  { minutes: 30, label: "30 min" },
   { minutes: 60, label: "60 min" },
 ];
 
-/** F4 summary line, e.g. "4 people · < 30 min · No prep" or "2 people · Any time". */
+/** F4 summary line, e.g. "4 people · 30 min · No prep" or "2 people · Any time". */
 export function tonightSummary(state: AppState): string {
   const { memberIds, maxMinutes, noPrep } = state.tonight;
   const people = `${memberIds.length} ${memberIds.length === 1 ? "person" : "people"}`;

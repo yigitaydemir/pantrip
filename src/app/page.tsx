@@ -47,18 +47,23 @@ export default function HomePage() {
         </Link>
       }
     >
-      <DishSearch />
+      <DishSearch fromHome />
 
       <ButtonLink href="/tonight" size="lg" className="my-2" icon={<ChefHat aria-hidden className="size-6" />}>
         What can I cook tonight?
       </ButtonLink>
 
       <Card>
-        <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold text-ink">
-          <StarIcon /> Use soon
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-x-2">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
+            <StarIcon /> Use soon
+          </h2>
+          <Link href="/pantry" className="-mr-2 flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-semibold text-brand-700 hover:bg-brand-50">
+            Open pantry <ChevronRight aria-hidden className="size-4" />
+          </Link>
+        </div>
         {starred.length === 0 ? (
-          <p className="py-2 text-base text-muted">Star items in your pantry to see them here</p>
+          <p className="py-2 text-base text-muted">Mark ingredients as “Use first” in your pantry to see them here.</p>
         ) : (
           <ul className="divide-y divide-line">
             {starred.map((p) => {

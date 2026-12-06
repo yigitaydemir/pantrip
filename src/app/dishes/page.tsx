@@ -6,10 +6,11 @@ import { Screen } from "@/components/layout/Screen";
 import { DishImage } from "@/components/dishes/DishImage";
 import { DishSearch } from "@/components/dishes/DishSearch";
 import { DishStatus, UsesStarred } from "@/components/dishes/DishStatus";
+import { AppliedDislikes } from "@/components/household/AppliedDislikes";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DISHES } from "@/data/dishes";
-import { dishesForTonight, tonightSummary } from "@/lib/cooking";
+import { dishesForTonight, selectedMembers, tonightSummary } from "@/lib/cooking";
 import { useStore } from "@/state/StoreProvider";
 
 // F4 Dishes (task T2). Filtering and ordering rules live in dishesForTonight().
@@ -26,6 +27,10 @@ export default function DishesPage() {
         <span className="flex-1">{tonightSummary(state)}</span>
         <span className="text-sm font-semibold text-brand-700">Change</span>
       </Link>
+
+      <Card className="px-4 py-2">
+        <AppliedDislikes members={selectedMembers(state)} from="dishes" />
+      </Card>
 
       {results.length === 0 ? (
         <Card className="flex flex-col items-center gap-3 py-8 text-center">

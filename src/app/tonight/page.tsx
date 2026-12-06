@@ -2,13 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { Check, Clock, Plus, Users } from "lucide-react";
+import { AppliedDislikes } from "@/components/household/AppliedDislikes";
 import { Screen } from "@/components/layout/Screen";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Chip } from "@/components/ui/Chip";
 import { useUi } from "@/components/ui/UiProvider";
-import { TIME_CHOICES, tonightSummary } from "@/lib/cooking";
+import { selectedMembers, TIME_CHOICES, tonightSummary } from "@/lib/cooking";
 import { useStore } from "@/state/StoreProvider";
 
 const avatarBase = "relative flex size-14 items-center justify-center rounded-full text-xl font-semibold transition-colors";
@@ -65,7 +66,9 @@ export default function TonightPage() {
             </button>
           </li>
         </ul>
-        {nobodySelected && <p className="mt-3 text-base text-wont-eat">Select at least one person.</p>}
+        <div className="mt-4 border-t border-line pt-2">
+          <AppliedDislikes members={selectedMembers(state)} from="tonight" />
+        </div>
       </Card>
 
       <Card>

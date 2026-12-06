@@ -9,11 +9,12 @@ import { SearchField } from "@/components/ui/SearchField";
 import { DISHES } from "@/data/dishes";
 import { matchesQuery } from "@/lib/search";
 
-export function DishSearch({ children }: { children?: ReactNode }) {
+export function DishSearch({ fromHome = false, children }: { fromHome?: boolean; children?: ReactNode }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const searching = query.trim().length > 0;
   const matches = DISHES.filter((dish) => matchesQuery(dish.name, query));
+  const dishHref = (id: string) => `/dishes/${id}${fromHome ? "?from=home" : ""}`;
 
   return (
     <>
@@ -21,7 +22,7 @@ export function DishSearch({ children }: { children?: ReactNode }) {
         value={query}
         onChange={setQuery}
         onEnter={() => {
-          if (matches.length === 1) router.push(`/dishes/${matches[0].id}`);
+          if (matches.length === 1) router.push(dishHref(matches[0].id));
         }}
         label="Search dishes"
         placeholder="Search dishes…"
@@ -35,7 +36,7 @@ export function DishSearch({ children }: { children?: ReactNode }) {
             <ul className="divide-y divide-line" aria-label="Matching dishes">
               {matches.map((dish) => (
                 <li key={dish.id}>
-                  <Link href={`/dishes/${dish.id}`} className="flex min-h-14 items-center gap-3 rounded-xl py-2 hover:bg-canvas">
+                  <Link href={dishHref(dish.id)} className="flex min-h-14 items-center gap-3 rounded-xl py-2 hover:bg-canvas">
                     <span className="flex-1 font-semibold text-ink">{dish.name}</span>
                     <span className="shrink-0 text-sm text-muted">{dish.minutes} min</span>
                     <ChevronRight aria-hidden className="size-5 shrink-0 text-muted" />

@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowRightLeft, BookOpen, Check, Clock, Home, ShoppingCart, Snowflake, Undo2, Utensils, X } from "lucide-react";
+import { ArrowRight, ArrowRightLeft, BookOpen, Check, Clock, ShoppingCart, Snowflake, Undo2, Utensils, X } from "lucide-react";
 import { Screen } from "@/components/layout/Screen";
 import { DishImage } from "@/components/dishes/DishImage";
 import { DishStatus, UsesStarred } from "@/components/dishes/DishStatus";
 import { SwapSheet } from "@/components/dishes/SwapSheet";
+import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useUi } from "@/components/ui/UiProvider";
@@ -20,8 +21,9 @@ const iconCircle = "flex size-7 shrink-0 items-center justify-center rounded-ful
 // F5 Dish detail (tasks T2 and T3; swap sheet F6 and revision I3)
 export function DishDetail({ dishId }: { dishId: string }) {
   const { state, addMissingToList, setSwap, undoSwap, logEvent } = useStore();
-  const { showToast, showUnderDevelopment } = useUi();
+  const { showToast } = useUi();
   const [swapFor, setSwapFor] = useState<string | null>(null); // ingredient shown in the swap sheet
+  const [recipeOpen, setRecipeOpen] = useState(false);
   const dish = getDish(dishId);
 
   if (!dish) {
@@ -39,6 +41,10 @@ export function DishDetail({ dishId }: { dishId: string }) {
 
   const swapStatus = swapFor ? ingredientStatus(state, dish, swapFor) : null;
   const swapOptions = swapStatus?.kind === "missing" ? swapStatus.swapOptions : [];
+  const substitutions = dish.ingredients.flatMap(({ ingredientId }) => {
+    const status = ingredientStatus(state, dish, ingredientId);
+    return status.kind === "swapped" ? [{ ingredientId, substituteId: status.substituteId }] : [];
+  });
 
   const addMissing = () => {
     const added = addMissingToList(dish.id);
@@ -65,15 +71,7 @@ export function DishDetail({ dishId }: { dishId: string }) {
   };
 
   return (
-    <Screen
-      title={dish.name}
-      backHref="/dishes"
-      headerRight={
-        <Link href="/" aria-label="Home" className="flex size-11 items-center justify-center rounded-full hover:bg-black/5">
-          <Home aria-hidden className="size-5" />
-        </Link>
-      }
-    >
+    <Screen title={dish.name} backHref="/dishes" backFrom={["home"]}>
       <DishImage dishId={dish.id} size="hero" />
 
       <div className="flex flex-col gap-2">
@@ -183,7 +181,7 @@ export function DishDetail({ dishId }: { dishId: string }) {
               </Link>
             </div>
           ))}
-        <Button variant="secondary" onClick={() => showUnderDevelopment("See recipe")} icon={<BookOpen aria-hidden className="size-5" />}>
+        <Button variant="secondary" onClick={() => setRecipeOpen(true)} icon={<BookOpen aria-hidden className="size-5" />}>
           See recipe
         </Button>
       </div>
@@ -196,6 +194,18 @@ export function DishDetail({ dishId }: { dishId: string }) {
         onKeepMissing={keepMissing}
         onClose={() => setSwapFor(null)}
       />
+      <BottomSheet open={recipeOpen} onClose={() => setRecipeOpen(false)} title={`Recipe for ${dish.name}`} logName={`Recipe for ${dish.name}`}>
+        {substitutions.length > 0 && (
+          <ul className="mb-3 space-y-1 rounded-2xl bg-brand-50 p-3 text-base text-brand-800" aria-label="Chosen substitutions">
+            {substitutions.map(({ ingredientId, substituteId }) => (
+              <li key={ingredientId}>Use <strong>{ingredientName(substituteId).toLowerCase()}</strong> instead of {ingredientName(ingredientId).toLowerCase()}.</li>
+            ))}
+          </ul>
+        )}
+        <ol className="list-decimal space-y-3 pl-5 text-base marker:font-semibold marker:text-brand-800">
+          {dish.recipeSteps.map((step) => <li key={step} className="pl-1">{step}</li>)}
+        </ol>
+      </BottomSheet>
     </Screen>
   );
 }

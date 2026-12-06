@@ -3,6 +3,20 @@
 Decisions in the prototype that go beyond or differ from `CLAUDE.md`, grouped by screen, each with the reason.
 Updated at the end of every milestone. "(M1)" etc. marks the milestone in which a decision was made.
 
+## Project 3 redesign
+
+The priorities come from the four main Project 2 sessions and the redesign proposals in Tables 24 and 25. The two pilots informed the test procedure. In the main sessions, T1 was completed by 3 of 4 participants, T2 and T4 by 4 of 4, and T3 by 2 of 4. Several successful attempts required detours. The changes below describe the prototype. A follow-up usability study would be needed to measure their effect on completion or satisfaction.
+
+| Project 2 observation | Project 3 change and rationale |
+| --- | --- |
+| **UT1 and UT10.** A participant added `yogurt` as a duplicate, and another asked what the star meant. | Put the words **Use first** beside the pantry star. Both ingredient search and the add sheet recognise `yogurt` as `yoghurt`. Older browser data combines the two entries while retaining both pantry flags. This resolves the recorded failure at either entry point. |
+| **UT2 and UT3.** T3 had two failed attempts. One participant shared from the wrong dish. The other selected the wrong recipient. | Add direct dish search on Home and Dishes, covering the sample catalogue independently of Tonight's filters. Show the recipient's role beside their name in both the picker and preview. **Change recipient** keeps the chosen items. This lets users verify the dish, list and recipient before simulating the send. |
+| **UT4 and UT7.** One participant needed help getting back after a detour and initially looked in the wrong place for the pantry. | Back from a dish opened on Home returns to Home. Back from household settings opened during meal planning returns to the originating screen. Secondary screens with a different Back destination also expose Home. **Open pantry** makes the pantry reachable directly from the Use soon section. |
+| **UT5 and UT6.** Three participants were unsure whether dislikes applied, and two looked in the wrong place to edit them. | Show the selected household's applied dislikes on Tonight and its recommendations. Provide **Edit dislikes** at both points. After saving, show feedback next to the member and keep the saved choices visible on their row. This connects the setting to the recommendation labels and shows that it persisted. The **30 min** label also matches the inclusive time limit used in T2. |
+| **UT8 and UT9.** All four participants tapped **See recipe**. One participant asked for better guidance after successfully swapping an ingredient. | Replace the recipe placeholder with short cooking steps for the eight sample dishes. The recipe shows any chosen substitutions, and the swap sheet explains what choosing an ingredient does. This completes the workflow from choosing a dish to deciding how to cook it. Meat and poultry temperatures follow [FoodSafety.gov](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures). |
+
+Turkish localisation and broader work on text size and catalogue layout are follow-up items. The tests surfaced those needs in a small sample, and they would benefit from testing with less confident phone users. Preference-save feedback now appears beside the action that caused it. WhatsApp sharing, reminders and online ordering remain prototype features. Recipe instructions are short previews for the sample dishes, and the pantry still uses seeded data. Record team contributions from work each member actually performed.
+
 ## Whole app
 - **Saved progress is loaded before anything is shown** (M0). The app never flashes the seed data for a moment before the participant's saved state appears.
 - **Sheets, dialogs and the Pantry search reset when the participant leaves a screen** (M0, M1). Next.js keeps visited screens alive in the background, so without this a sheet or search could still be open when the participant comes back.

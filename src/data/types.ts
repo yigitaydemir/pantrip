@@ -42,6 +42,7 @@ export interface Dish {
   minutes: number;
   servings: number;
   ingredients: DishIngredient[];
+  recipeSteps: readonly string[];
   needsPrep: boolean; // needs thawing or soaking
   prepNote?: string;
   tags: string[]; // e.g. "spicy"
