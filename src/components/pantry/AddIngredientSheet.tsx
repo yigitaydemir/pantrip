@@ -4,8 +4,8 @@ import { useState } from "react";
 import { Check, Plus } from "lucide-react";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { SearchField } from "@/components/ui/SearchField";
-import { CATEGORIES, customIngredientId, ingredientName, INGREDIENTS } from "@/data/ingredients";
-import { isExactMatch, suggestionMatch } from "@/lib/search";
+import { CATEGORIES, customIngredientId, findIngredientByName, ingredientName, INGREDIENTS } from "@/data/ingredients";
+import { suggestionMatch } from "@/lib/search";
 
 interface AddIngredientSheetProps {
   open: boolean;
@@ -29,13 +29,14 @@ export function AddIngredientSheet({ open, onClose, pantryIds, onPick }: AddIngr
   };
 
   const typed = query.trim();
-  const visible = typed ? INGREDIENTS.filter((i) => suggestionMatch(i.name, typed)) : INGREDIENTS;
+  const exact = findIngredientByName(typed);
+  const visible = typed ? INGREDIENTS.filter((i) => i === exact || suggestionMatch(i.name, typed)) : INGREDIENTS;
   const groups = CATEGORIES.filter((c) => c.id !== "all")
     .map((c) => ({ ...c, items: visible.filter((i) => i.category === c.id) }))
     .filter((g) => g.items.length > 0);
   // Custom ingredient when the typed text is not exactly a catalogue name or a custom item already in the pantry.
   const customId = customIngredientId(typed);
-  const offerCustom = typed.length > 0 && !INGREDIENTS.some((i) => isExactMatch(i.name, typed));
+  const offerCustom = typed.length > 0 && !exact;
   const customInPantry = pantryIds.has(customId);
 
   return (
@@ -46,7 +47,6 @@ export function AddIngredientSheet({ open, onClose, pantryIds, onPick }: AddIngr
           onChange={setQuery}
           onEnter={() => {
             if (!typed) return;
-            const exact = INGREDIENTS.find((i) => isExactMatch(i.name, typed));
             pick(exact ? exact.id : customId);
           }}
           placeholder="Search ingredients…"

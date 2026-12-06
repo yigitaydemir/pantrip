@@ -32,6 +32,17 @@ Checks before pushing: `npm run lint` and `npm run build` must pass.
 2. On [vercel.com](https://vercel.com), choose **Add New… → Project**, import the GitHub repository and keep the detected **Next.js** settings (no environment variables needed).
 3. Click **Deploy**. Every push to `main` then deploys automatically; the URL stays the same.
 
+## Run on your own server
+
+Build the production image and start it behind an HTTPS proxy or tunnel:
+
+```bash
+docker build -t pantrip .
+docker run -d --name pantrip --restart unless-stopped -p 127.0.0.1:3000:3000 pantrip
+```
+
+The loopback binding lets a proxy on the same server reach the app without publishing its Node.js port. Use a different host port if 3000 is taken. Sharing in Pantrip is a simulation and does not send WhatsApp messages.
+
 ## Install on the test phone's home screen
 
 Installing opens the app full screen, without the browser's address bar.

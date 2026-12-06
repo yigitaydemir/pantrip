@@ -12,7 +12,7 @@ import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { SearchField } from "@/components/ui/SearchField";
 import { useResetWhenHidden } from "@/components/ui/useResetWhenHidden";
-import { CATEGORIES, customIngredientId, getIngredient, ingredientName, INGREDIENTS } from "@/data/ingredients";
+import { CATEGORIES, customIngredientId, findIngredientByName, getIngredient, ingredientName, INGREDIENTS } from "@/data/ingredients";
 import type { Category, PantryItem } from "@/data/types";
 import { isExactMatch, matchesQuery, suggestionMatch } from "@/lib/search";
 import { useStore } from "@/state/StoreProvider";
@@ -104,14 +104,14 @@ export default function PantryPage() {
   const typed = query.trim();
   const searching = typed.length > 0;
   const nameOf = (p: PantryItem) => ingredientName(p.ingredientId);
-  const pantryExact = items.find((p) => isExactMatch(nameOf(p), typed));
-  const catalogueExact = INGREDIENTS.find((i) => isExactMatch(i.name, typed));
-  const pantryMatches = items.filter((p) => suggestionMatch(nameOf(p), typed));
+  const catalogueExact = findIngredientByName(typed);
+  const pantryExact = items.find((p) => p.ingredientId === catalogueExact?.id || isExactMatch(nameOf(p), typed));
+  const pantryMatches = items.filter((p) => p === pantryExact || suggestionMatch(nameOf(p), typed));
   // I2: the item the participant is looking for (exact name, or the only item containing the
   // typed text) gets the "Already in your pantry" card.
   const containing = items.filter((p) => matchesQuery(nameOf(p), typed));
   const existingMatch = pantryExact ?? (containing.length === 1 ? containing[0] : undefined);
-  const catalogueMatches = INGREDIENTS.filter((i) => !pantryIds.has(i.id) && suggestionMatch(i.name, typed));
+  const catalogueMatches = INGREDIENTS.filter((i) => !pantryIds.has(i.id) && (i === catalogueExact || suggestionMatch(i.name, typed)));
   // Custom ingredient: offered whenever the typed text is not exactly a known name.
   const offerCustom = searching && !pantryExact && !catalogueExact;
 

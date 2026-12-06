@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ChevronRight, Clock, Snowflake } from "lucide-react";
 import { Screen } from "@/components/layout/Screen";
 import { DishImage } from "@/components/dishes/DishImage";
+import { DishSearch } from "@/components/dishes/DishSearch";
 import { DishStatus, UsesStarred } from "@/components/dishes/DishStatus";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -16,8 +17,8 @@ export default function DishesPage() {
   const { state } = useStore();
   const results = dishesForTonight(state, DISHES);
 
-  return (
-    <Screen title="Dishes" backHref="/tonight">
+  const recommendations = (
+    <>
       <Link
         href="/tonight"
         className="-mt-1 flex min-h-11 items-center gap-2 rounded-2xl bg-surface px-4 text-base text-ink ring-1 ring-line"
@@ -70,6 +71,12 @@ export default function DishesPage() {
           })}
         </ul>
       )}
+    </>
+  );
+
+  return (
+    <Screen title="Dishes" backHref="/tonight">
+      <DishSearch>{recommendations}</DishSearch>
     </Screen>
   );
 }

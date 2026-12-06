@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSecretTaps } from "@/components/useSecretTaps";
 import { BellRing, ChefHat, ChevronRight, Settings } from "lucide-react";
+import { DishSearch } from "@/components/dishes/DishSearch";
 import { Screen } from "@/components/layout/Screen";
 import { usePantryActions } from "@/components/pantry/usePantryActions";
 import { ButtonLink } from "@/components/ui/Button";
@@ -46,6 +47,8 @@ export default function HomePage() {
         </Link>
       }
     >
+      <DishSearch />
+
       <ButtonLink href="/tonight" size="lg" className="my-2" icon={<ChefHat aria-hidden className="size-6" />}>
         What can I cook tonight?
       </ButtonLink>

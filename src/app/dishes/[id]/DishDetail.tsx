@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Check, Clock, ShoppingCart, Snowflake, Undo2, Utensils, X } from "lucide-react";
+import { ArrowRight, ArrowRightLeft, BookOpen, Check, Clock, Home, ShoppingCart, Snowflake, Undo2, Utensils, X } from "lucide-react";
 import { Screen } from "@/components/layout/Screen";
 import { DishImage } from "@/components/dishes/DishImage";
 import { DishStatus, UsesStarred } from "@/components/dishes/DishStatus";
@@ -65,7 +65,15 @@ export function DishDetail({ dishId }: { dishId: string }) {
   };
 
   return (
-    <Screen title={dish.name} backHref="/dishes">
+    <Screen
+      title={dish.name}
+      backHref="/dishes"
+      headerRight={
+        <Link href="/" aria-label="Home" className="flex size-11 items-center justify-center rounded-full hover:bg-black/5">
+          <Home aria-hidden className="size-5" />
+        </Link>
+      }
+    >
       <DishImage dishId={dish.id} size="hero" />
 
       <div className="flex flex-col gap-2">
@@ -101,14 +109,18 @@ export function DishDetail({ dishId }: { dishId: string }) {
                   </span>
                   <span className="flex flex-1 flex-col">
                     <span className="text-base text-ink">{name}</span>
-                    <span className="text-sm text-missing">Missing</span>
+                    <span className="text-sm text-missing">
+                      {status.swapOptions.length > 0 ? "Missing · substitutes available" : "Missing"}
+                    </span>
                   </span>
                   {status.swapOptions.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setSwapFor(ingredientId)}
-                      className="min-h-11 rounded-xl px-3 text-base font-semibold text-brand-700 underline underline-offset-4 hover:bg-brand-50"
+                      aria-label={`Swap ${name.toLowerCase()}`}
+                      className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand-50 px-3 text-base font-semibold text-brand-800 hover:bg-brand-100"
                     >
+                      <ArrowRightLeft aria-hidden className="size-4" />
                       Swap
                     </button>
                   )}

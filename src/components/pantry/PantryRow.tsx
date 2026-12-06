@@ -40,13 +40,13 @@ export function PantryRow({ item, onOpen, onToggleStar, alreadyInPantry, onMarkB
           type="button"
           onClick={onOpen}
           aria-label={`${name}: options`}
-          className="flex min-h-14 flex-1 items-center gap-2 rounded-2xl pl-3 text-left"
+          className="flex min-h-14 min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 rounded-2xl py-1 pl-3 text-left"
         >
           <span className="text-base text-ink">{name}</span>
           {item.addedToday && <AddedTodayTag />}
-          <ChevronRight aria-hidden className="ml-auto size-5 text-muted/60" />
+          <ChevronRight aria-hidden className="ml-auto size-5 shrink-0 text-muted/60" />
         </button>
-        <StarToggle starred={item.starred} itemName={name} onToggle={onToggleStar} />
+        <StarToggle starred={item.starred} itemName={name} onToggle={onToggleStar} showLabel />
       </div>
 
       {alreadyInPantry && (

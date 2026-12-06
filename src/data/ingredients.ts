@@ -64,6 +64,8 @@ export const BASIC_NAMES: Record<string, string> = { salt: "Salt", oil: "Oil", w
 
 const byId = new Map(INGREDIENTS.map((i) => [i.id, i]));
 
+const aliases = new Map([["yogurt", "yoghurt"]]);
+
 // Custom ingredients (typed by the participant, not in the catalogue) are stored in the pantry
 // with an id that contains their name in lower case, e.g. "custom:chicken breast".
 // The same name in any letter case gives the same id, so it can never be added twice.
@@ -87,8 +89,9 @@ export function ingredientName(id: string): string {
   return getIngredient(id)?.name ?? BASIC_NAMES[id] ?? id;
 }
 
-/** Finds a catalogue ingredient by its name, ignoring case and extra spaces. */
+/** Finds a catalogue ingredient by its name or a recognised spelling. */
 export function findIngredientByName(name: string): Ingredient | undefined {
-  const q = name.trim().toLowerCase();
-  return INGREDIENTS.find((i) => i.name.toLowerCase() === q);
+  const q = name.trim().replace(/\s+/g, " ").toLowerCase();
+  const alias = aliases.get(q);
+  return alias ? byId.get(alias) : INGREDIENTS.find((i) => i.name.toLowerCase() === q);
 }
