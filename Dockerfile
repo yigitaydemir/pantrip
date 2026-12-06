@@ -5,6 +5,7 @@ ENV PANTRIP_STANDALONE=1
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY next.config.ts tsconfig.json ./
+COPY public/ ./public/
 COPY src/ ./src/
 RUN npm run build
 
@@ -16,6 +17,7 @@ ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
+COPY --from=build --chown=node:node /app/public ./public
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

@@ -11,6 +11,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DISHES } from "@/data/dishes";
 import { dishesForTonight, selectedMembers, tonightSummary } from "@/lib/cooking";
+import { estimateNutrition } from "@/lib/nutrition";
 import { useStore } from "@/state/StoreProvider";
 
 // F4 Dishes (task T2). Filtering and ordering rules live in dishesForTonight().
@@ -46,20 +47,22 @@ export default function DishesPage() {
         <ul className="flex flex-col gap-3">
           {results.map((evaluation) => {
             const { dish } = evaluation;
+            const nutrition = estimateNutrition(state, dish);
             return (
               <li key={dish.id}>
                 <Link href={`/dishes/${dish.id}`} className="block rounded-3xl">
-                  <Card className="flex items-start gap-3 hover:bg-canvas/40">
+                  <Card className="flex items-start gap-3 p-3 hover:bg-brand-50/40">
                     <DishImage dishId={dish.id} />
                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                       <div className="flex items-start gap-2">
                         <h2 className="flex-1 text-lg leading-snug font-semibold text-ink">{dish.name}</h2>
                         <ChevronRight aria-hidden className="mt-1 size-5 shrink-0 text-muted/60" />
                       </div>
-                      <p className="flex items-center gap-3 text-sm text-muted">
+                      <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted">
                         <span className="flex items-center gap-1">
                           <Clock aria-hidden className="size-4" /> {dish.minutes} min
                         </span>
+                        {nutrition && <span className="text-nutrition-800">≈ {nutrition.kcal} kcal/serving</span>}
                         {dish.needsPrep && (
                           <span className="flex items-center gap-1">
                             <Snowflake aria-hidden className="size-4" /> Needs prep

@@ -138,10 +138,14 @@ async function main() {
   await page.getByRole("searchbox", { name: "Search dishes" }).fill("chicken saute");
   await shot("F1-chicken-saute-search");
   await link(/^Chicken sauté/).click();
+  const nutrition = page.getByRole("region", { name: "Estimated nutrition per serving" });
+  await nutrition.getByText("381 kcal", { exact: true }).waitFor();
   await shot("F5-dish-detail-before-swap");
   await button("Swap tomato paste").click();
   await shot("F6-swap-sheet");
   await button("Fresh tomatoes", sheet()).click();
+  await nutrition.getByText("384 kcal", { exact: true }).waitFor();
+  await page.getByRole("listitem").filter({ hasText: "Tomato paste" }).getByText("200 g", { exact: true }).waitFor();
   await toastGone();
   await shot("F5-dish-detail-after-swap");
   await button("See recipe").click();

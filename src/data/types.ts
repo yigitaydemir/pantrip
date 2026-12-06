@@ -31,9 +31,13 @@ export interface Household {
   basics: Record<Basic, boolean>; // "Always at home" – never count as missing
 }
 
-export interface DishIngredient {
+export interface RecipeAmount {
   ingredientId: string;
-  substitutes?: string[]; // ingredient ids that can replace this one
+  grams: number;
+}
+
+export interface DishIngredient extends RecipeAmount {
+  substitutes?: readonly RecipeAmount[];
 }
 
 export interface Dish {

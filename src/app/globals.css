@@ -1,30 +1,32 @@
 @import "tailwindcss";
 
-/* Design tokens. One accent colour (fresh green), light background, amber star. */
+/* Warm surfaces, deep greens for actions, and terracotta for nutrition. */
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
-  --color-canvas: #f5f7f3; /* page background */
-  --color-surface: #ffffff; /* cards, sheets */
-  --color-ink: #1b2420; /* main text */
-  --color-muted: #59645f; /* secondary text (≥ 4.5:1 on white) */
-  --color-line: #e2e7e1; /* borders */
-  --color-star: #f59e0b; /* "use first" star – same everywhere (I5) */
+  --color-canvas: #f7f5ed;
+  --color-surface: #fffdf8;
+  --color-ink: #182b23;
+  --color-muted: #53635b;
+  --color-line: #e3ded2;
+  --color-star: #a8620e;
 
-  --color-brand-50: #edfbf1;
-  --color-brand-100: #d3f5dd;
-  --color-brand-300: #7ddf9a;
-  --color-brand-600: #1c9b47;
-  --color-brand-700: #15803d; /* primary buttons, white text 5:1 */
-  --color-brand-800: #11652f;
+  --color-brand-50: #ebf4e8;
+  --color-brand-100: #dbeedb;
+  --color-brand-300: #a9d8ae;
+  --color-brand-600: #287952;
+  --color-brand-700: #176044;
+  --color-brand-800: #113e30;
+  --color-nutrition-50: #fff1df;
+  --color-nutrition-800: #823d20;
 
-  --color-ready: #15803d; /* "Ready" */
+  --color-ready: #176044; /* "Ready" */
   --color-missing: #b45309; /* "N missing" (amber) */
   --color-wont-eat: #b91c1c; /* "<Name> won't eat" (red) */
 }
 
 html {
-  background: #e8ece6; /* visible around the phone column on wide screens */
+  background: #eae6d9; /* visible around the phone column on wide screens */
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation; /* no double-tap zoom (pinch zoom still works) */
 }

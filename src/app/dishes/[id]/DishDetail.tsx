@@ -13,7 +13,8 @@ import { Card } from "@/components/ui/Card";
 import { useUi } from "@/components/ui/UiProvider";
 import { getDish } from "@/data/dishes";
 import { BASIC_NAMES, ingredientName } from "@/data/ingredients";
-import { evaluateDish, ingredientStatus, missingNotOnList } from "@/lib/cooking";
+import { evaluateDish, ingredientStatus, missingNotOnList, recipeAmount } from "@/lib/cooking";
+import { estimateNutrition } from "@/lib/nutrition";
 import { useStore } from "@/state/StoreProvider";
 
 const iconCircle = "flex size-7 shrink-0 items-center justify-center rounded-full";
@@ -35,6 +36,7 @@ export function DishDetail({ dishId }: { dishId: string }) {
   }
 
   const evaluation = evaluateDish(state, dish);
+  const nutrition = estimateNutrition(state, dish);
   const missingCount = evaluation.missingIds.length;
   // Only still-missing items that are not on the list yet can be added (I3).
   const toAdd = missingNotOnList(state, dish);
@@ -92,12 +94,35 @@ export function DishDetail({ dishId }: { dishId: string }) {
         )}
       </div>
 
+      {nutrition && (
+        <section aria-labelledby="nutrition-title" className="rounded-3xl bg-nutrition-50 px-4 py-3">
+          <h2 id="nutrition-title" className="text-base font-semibold text-ink">Estimated nutrition per serving</h2>
+          <dl className="mt-2 grid grid-cols-3 gap-2 text-nutrition-800">
+            <div className="flex flex-col-reverse gap-0.5">
+              <dt className="text-sm">Calories</dt>
+              <dd className="text-xl font-semibold tabular-nums">{nutrition.kcal} <span className="text-sm font-medium">kcal</span></dd>
+            </div>
+            <div className="flex flex-col-reverse gap-0.5 border-l border-nutrition-800/20 pl-3">
+              <dt className="text-sm">Protein</dt>
+              <dd className="text-xl font-semibold tabular-nums">{nutrition.protein} <span className="text-sm font-medium">g</span></dd>
+            </div>
+            <div className="flex flex-col-reverse gap-0.5 border-l border-nutrition-800/20 pl-3">
+              <dt className="text-sm">Fibre</dt>
+              <dd className="text-xl font-semibold tabular-nums">{nutrition.fibre} <span className="text-sm font-medium">g</span></dd>
+            </div>
+          </dl>
+        </section>
+      )}
+
       <Card className="p-2">
-        <h2 className="px-2 pt-1 pb-1 text-lg font-semibold">Ingredients</h2>
+        <h2 className="px-2 pt-1 text-lg font-semibold">Ingredients</h2>
+        <p className="px-2 pb-2 text-sm text-muted">Sample amounts for {dish.servings} servings, before cooking</p>
         <ul className="divide-y divide-line">
-          {dish.ingredients.map(({ ingredientId }) => {
+          {dish.ingredients.map((ingredient) => {
+            const { ingredientId } = ingredient;
             const status = ingredientStatus(state, dish, ingredientId);
             const name = ingredientName(ingredientId);
+            const amount = recipeAmount(ingredient, status);
 
             if (status.kind === "missing") {
               return (
@@ -108,7 +133,7 @@ export function DishDetail({ dishId }: { dishId: string }) {
                   <span className="flex flex-1 flex-col">
                     <span className="text-base text-ink">{name}</span>
                     <span className="text-sm text-missing">
-                      {status.swapOptions.length > 0 ? "Missing · substitutes available" : "Missing"}
+                      {status.swapOptions.length > 0 ? "Missing · substitutes available" : "Missing"} · {amount.grams} g
                     </span>
                   </span>
                   {status.swapOptions.length > 0 && (
@@ -138,6 +163,7 @@ export function DishDetail({ dishId }: { dishId: string }) {
                       {name} <ArrowRight aria-label="swapped for" className="size-4" />{" "}
                       <span className="font-semibold">{ingredientName(status.substituteId)}</span>
                     </span>
+                    <span className="text-sm text-muted">{amount.grams} g</span>
                     <button
                       type="button"
                       onClick={() => undo(ingredientId)}
@@ -157,7 +183,9 @@ export function DishDetail({ dishId }: { dishId: string }) {
                 </span>
                 <span className="flex flex-1 flex-col">
                   <span className="text-base text-ink">{name}</span>
-                  {ingredientId in BASIC_NAMES && <span className="text-sm text-muted">Always at home</span>}
+                  <span className="text-sm text-muted">
+                    {amount.grams} g{ingredientId in BASIC_NAMES ? " · Always at home" : ""}
+                  </span>
                 </span>
               </li>
             );

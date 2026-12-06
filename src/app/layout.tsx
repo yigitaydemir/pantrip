@@ -20,7 +20,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover", // lets us use env(safe-area-inset-*)
-  themeColor: "#f5f7f3",
+  themeColor: "#f7f5ed",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
