@@ -2,17 +2,19 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Check, Clock, ShoppingCart, Snowflake, Undo2, Utensils, X } from "lucide-react";
+import { ArrowRight, ArrowRightLeft, BookOpen, Check, Clock, ShoppingCart, Snowflake, Undo2, Utensils, X } from "lucide-react";
 import { Screen } from "@/components/layout/Screen";
 import { DishImage } from "@/components/dishes/DishImage";
 import { DishStatus, UsesStarred } from "@/components/dishes/DishStatus";
 import { SwapSheet } from "@/components/dishes/SwapSheet";
+import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useUi } from "@/components/ui/UiProvider";
 import { getDish } from "@/data/dishes";
 import { BASIC_NAMES, ingredientName } from "@/data/ingredients";
-import { evaluateDish, ingredientStatus, missingNotOnList } from "@/lib/cooking";
+import { evaluateDish, ingredientStatus, missingNotOnList, recipeAmount } from "@/lib/cooking";
+import { estimateNutrition } from "@/lib/nutrition";
 import { useStore } from "@/state/StoreProvider";
 
 const iconCircle = "flex size-7 shrink-0 items-center justify-center rounded-full";
@@ -20,8 +22,9 @@ const iconCircle = "flex size-7 shrink-0 items-center justify-center rounded-ful
 // F5 Dish detail (tasks T2 and T3; swap sheet F6 and revision I3)
 export function DishDetail({ dishId }: { dishId: string }) {
   const { state, addMissingToList, setSwap, undoSwap, logEvent } = useStore();
-  const { showToast, showUnderDevelopment } = useUi();
+  const { showToast } = useUi();
   const [swapFor, setSwapFor] = useState<string | null>(null); // ingredient shown in the swap sheet
+  const [recipeOpen, setRecipeOpen] = useState(false);
   const dish = getDish(dishId);
 
   if (!dish) {
@@ -33,12 +36,17 @@ export function DishDetail({ dishId }: { dishId: string }) {
   }
 
   const evaluation = evaluateDish(state, dish);
+  const nutrition = estimateNutrition(state, dish);
   const missingCount = evaluation.missingIds.length;
   // Only still-missing items that are not on the list yet can be added (I3).
   const toAdd = missingNotOnList(state, dish);
 
   const swapStatus = swapFor ? ingredientStatus(state, dish, swapFor) : null;
   const swapOptions = swapStatus?.kind === "missing" ? swapStatus.swapOptions : [];
+  const substitutions = dish.ingredients.flatMap(({ ingredientId }) => {
+    const status = ingredientStatus(state, dish, ingredientId);
+    return status.kind === "swapped" ? [{ ingredientId, substituteId: status.substituteId }] : [];
+  });
 
   const addMissing = () => {
     const added = addMissingToList(dish.id);
@@ -65,7 +73,7 @@ export function DishDetail({ dishId }: { dishId: string }) {
   };
 
   return (
-    <Screen title={dish.name} backHref="/dishes">
+    <Screen title={dish.name} backHref="/dishes" backFrom={["home"]}>
       <DishImage dishId={dish.id} size="hero" />
 
       <div className="flex flex-col gap-2">
@@ -86,12 +94,35 @@ export function DishDetail({ dishId }: { dishId: string }) {
         )}
       </div>
 
+      {nutrition && (
+        <section aria-labelledby="nutrition-title" className="rounded-3xl bg-nutrition-50 px-4 py-3">
+          <h2 id="nutrition-title" className="text-base font-semibold text-ink">Estimated nutrition per serving</h2>
+          <dl className="mt-2 grid grid-cols-3 gap-2 text-nutrition-800">
+            <div className="flex flex-col-reverse gap-0.5">
+              <dt className="text-sm">Calories</dt>
+              <dd className="text-xl font-semibold tabular-nums">{nutrition.kcal} <span className="text-sm font-medium">kcal</span></dd>
+            </div>
+            <div className="flex flex-col-reverse gap-0.5 border-l border-nutrition-800/20 pl-3">
+              <dt className="text-sm">Protein</dt>
+              <dd className="text-xl font-semibold tabular-nums">{nutrition.protein} <span className="text-sm font-medium">g</span></dd>
+            </div>
+            <div className="flex flex-col-reverse gap-0.5 border-l border-nutrition-800/20 pl-3">
+              <dt className="text-sm">Fibre</dt>
+              <dd className="text-xl font-semibold tabular-nums">{nutrition.fibre} <span className="text-sm font-medium">g</span></dd>
+            </div>
+          </dl>
+        </section>
+      )}
+
       <Card className="p-2">
-        <h2 className="px-2 pt-1 pb-1 text-lg font-semibold">Ingredients</h2>
+        <h2 className="px-2 pt-1 text-lg font-semibold">Ingredients</h2>
+        <p className="px-2 pb-2 text-sm text-muted">Sample amounts for {dish.servings} servings, before cooking</p>
         <ul className="divide-y divide-line">
-          {dish.ingredients.map(({ ingredientId }) => {
+          {dish.ingredients.map((ingredient) => {
+            const { ingredientId } = ingredient;
             const status = ingredientStatus(state, dish, ingredientId);
             const name = ingredientName(ingredientId);
+            const amount = recipeAmount(ingredient, status);
 
             if (status.kind === "missing") {
               return (
@@ -101,14 +132,18 @@ export function DishDetail({ dishId }: { dishId: string }) {
                   </span>
                   <span className="flex flex-1 flex-col">
                     <span className="text-base text-ink">{name}</span>
-                    <span className="text-sm text-missing">Missing</span>
+                    <span className="text-sm text-missing">
+                      {status.swapOptions.length > 0 ? "Missing · substitutes available" : "Missing"} · {amount.grams} g
+                    </span>
                   </span>
                   {status.swapOptions.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setSwapFor(ingredientId)}
-                      className="min-h-11 rounded-xl px-3 text-base font-semibold text-brand-700 underline underline-offset-4 hover:bg-brand-50"
+                      aria-label={`Swap ${name.toLowerCase()}`}
+                      className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand-50 px-3 text-base font-semibold text-brand-800 hover:bg-brand-100"
                     >
+                      <ArrowRightLeft aria-hidden className="size-4" />
                       Swap
                     </button>
                   )}
@@ -128,6 +163,7 @@ export function DishDetail({ dishId }: { dishId: string }) {
                       {name} <ArrowRight aria-label="swapped for" className="size-4" />{" "}
                       <span className="font-semibold">{ingredientName(status.substituteId)}</span>
                     </span>
+                    <span className="text-sm text-muted">{amount.grams} g</span>
                     <button
                       type="button"
                       onClick={() => undo(ingredientId)}
@@ -147,7 +183,9 @@ export function DishDetail({ dishId }: { dishId: string }) {
                 </span>
                 <span className="flex flex-1 flex-col">
                   <span className="text-base text-ink">{name}</span>
-                  {ingredientId in BASIC_NAMES && <span className="text-sm text-muted">Always at home</span>}
+                  <span className="text-sm text-muted">
+                    {amount.grams} g{ingredientId in BASIC_NAMES ? " · Always at home" : ""}
+                  </span>
                 </span>
               </li>
             );
@@ -171,7 +209,7 @@ export function DishDetail({ dishId }: { dishId: string }) {
               </Link>
             </div>
           ))}
-        <Button variant="secondary" onClick={() => showUnderDevelopment("See recipe")} icon={<BookOpen aria-hidden className="size-5" />}>
+        <Button variant="secondary" onClick={() => setRecipeOpen(true)} icon={<BookOpen aria-hidden className="size-5" />}>
           See recipe
         </Button>
       </div>
@@ -184,6 +222,18 @@ export function DishDetail({ dishId }: { dishId: string }) {
         onKeepMissing={keepMissing}
         onClose={() => setSwapFor(null)}
       />
+      <BottomSheet open={recipeOpen} onClose={() => setRecipeOpen(false)} title={`Recipe for ${dish.name}`} logName={`Recipe for ${dish.name}`}>
+        {substitutions.length > 0 && (
+          <ul className="mb-3 space-y-1 rounded-2xl bg-brand-50 p-3 text-base text-brand-800" aria-label="Chosen substitutions">
+            {substitutions.map(({ ingredientId, substituteId }) => (
+              <li key={ingredientId}>Use <strong>{ingredientName(substituteId).toLowerCase()}</strong> instead of {ingredientName(ingredientId).toLowerCase()}.</li>
+            ))}
+          </ul>
+        )}
+        <ol className="list-decimal space-y-3 pl-5 text-base marker:font-semibold marker:text-brand-800">
+          {dish.recipeSteps.map((step) => <li key={step} className="pl-1">{step}</li>)}
+        </ol>
+      </BottomSheet>
     </Screen>
   );
 }

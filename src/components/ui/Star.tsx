@@ -18,10 +18,12 @@ export function StarToggle({
   starred,
   onToggle,
   itemName,
+  showLabel = false,
 }: {
   starred: boolean;
   onToggle: () => void;
   itemName: string;
+  showLabel?: boolean;
 }) {
   return (
     <button
@@ -29,9 +31,10 @@ export function StarToggle({
       onClick={onToggle}
       aria-pressed={starred}
       aria-label={starred ? `${itemName}: use first (on)` : `${itemName}: mark to use first`}
-      className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-amber-50"
+      className={`flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full hover:bg-amber-50 ${showLabel ? "px-2" : ""}`}
     >
-      <StarIcon filled={starred} className="size-6" />
+      <StarIcon filled={starred} className="size-5" />
+      {showLabel && <span className="text-sm font-semibold text-ink">Use first</span>}
     </button>
   );
 }

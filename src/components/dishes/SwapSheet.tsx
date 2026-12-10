@@ -28,6 +28,7 @@ export function SwapSheet({ ingredientId, options, state, onChoose, onKeepMissin
       title={`Swap ${name} – you have:`}
       logName={`Swap ${name}`}
     >
+      <p className="pb-2 text-base text-muted">Choose a substitute you have at home to take {name} off the missing list.</p>
       <ul className="flex flex-col gap-2 pt-1">
         {options.map((id) => (
           <li key={id}>

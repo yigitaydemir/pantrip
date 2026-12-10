@@ -1,4 +1,4 @@
-import type { AppState, Basic, Dish, Member, TimeLimit } from "@/data/types";
+import type { AppState, Basic, Dish, DishIngredient, Member, RecipeAmount, TimeLimit } from "@/data/types";
 
 export type IngredientStatus =
   | { kind: "available" }
@@ -23,10 +23,15 @@ export function ingredientStatus(state: AppState, dish: Dish, ingredientId: stri
   if (hasIngredient(state, ingredientId)) return { kind: "available" };
 
   const substituteId = state.swaps[dish.id]?.[ingredientId];
-  if (substituteId && hasIngredient(state, substituteId)) return { kind: "swapped", substituteId };
-
   const options = dish.ingredients.find((i) => i.ingredientId === ingredientId)?.substitutes ?? [];
-  return { kind: "missing", swapOptions: options.filter((id) => hasIngredient(state, id)) };
+  const swapOptions = options.map((option) => option.ingredientId).filter((id) => hasIngredient(state, id));
+  if (substituteId && swapOptions.includes(substituteId)) return { kind: "swapped", substituteId };
+  return { kind: "missing", swapOptions };
+}
+
+export function recipeAmount(ingredient: DishIngredient, status: IngredientStatus): RecipeAmount {
+  if (status.kind !== "swapped") return ingredient;
+  return ingredient.substitutes?.find((option) => option.ingredientId === status.substituteId) ?? ingredient;
 }
 
 /** Ingredient ids of a dish that are still missing after swaps. */
@@ -114,11 +119,11 @@ export function dishesForTonight(state: AppState, dishes: Dish[]): DishEvaluatio
 /** Time chips on F3, with the labels from the paper prototype. */
 export const TIME_CHOICES: { minutes: TimeLimit; label: string }[] = [
   { minutes: 15, label: "15 min" },
-  { minutes: 30, label: "< 30 min" },
+  { minutes: 30, label: "30 min" },
   { minutes: 60, label: "60 min" },
 ];
 
-/** F4 summary line, e.g. "4 people · < 30 min · No prep" or "2 people · Any time". */
+/** F4 summary line, e.g. "4 people · 30 min · No prep" or "2 people · Any time". */
 export function tonightSummary(state: AppState): string {
   const { memberIds, maxMinutes, noPrep } = state.tonight;
   const people = `${memberIds.length} ${memberIds.length === 1 ? "person" : "people"}`;

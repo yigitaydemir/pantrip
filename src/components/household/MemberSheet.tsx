@@ -7,10 +7,8 @@ import { Button } from "@/components/ui/Button";
 import { Chip, RemovableChip } from "@/components/ui/Chip";
 import { Modal } from "@/components/ui/Modal";
 import { useBackGesture } from "@/components/ui/useBackGesture";
-import { useUi } from "@/components/ui/UiProvider";
 import { DISLIKE_SUGGESTIONS } from "@/data/seed";
 import type { Member } from "@/data/types";
-import { dislikesSavedToast } from "@/lib/household";
 import { useStore } from "@/state/StoreProvider";
 
 /**
@@ -18,9 +16,8 @@ import { useStore } from "@/state/StoreProvider";
  * Changes are a draft until "Save". Closing with unsaved changes asks "Save changes?".
  * Mount with key={member.id} so the draft starts from the saved dislikes.
  */
-export function MemberSheet({ member, onClose }: { member: Member; onClose: () => void }) {
+export function MemberSheet({ member, onClose, onSave }: { member: Member; onClose: () => void; onSave: (changed: boolean) => void }) {
   const { setMemberDislikes } = useStore();
-  const { showToast } = useUi();
   const [draft, setDraft] = useState<string[]>(member.dislikes);
   const [adding, setAdding] = useState(false);
   const [text, setText] = useState("");
@@ -37,7 +34,7 @@ export function MemberSheet({ member, onClose }: { member: Member; onClose: () =
 
   const save = () => {
     setMemberDislikes(member.id, draft);
-    showToast(dislikesSavedToast(member.name, member.dislikes, draft));
+    onSave(dirty);
     setConfirmOpen(false);
     onClose();
   };

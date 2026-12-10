@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  ...(process.env.PANTRIP_STANDALONE === "1" ? { output: "standalone" } : {}),
   experimental: {
     agentFeedback: true,
   },

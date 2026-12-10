@@ -1,29 +1,40 @@
 import { CookingPot } from "lucide-react";
 
-// No dish photos: a calm coloured placeholder with an icon, colour picked per dish.
-const COLOURS = [
-  "bg-amber-100 text-amber-700",
-  "bg-emerald-100 text-emerald-700",
-  "bg-orange-100 text-orange-700",
-  "bg-lime-100 text-lime-700",
-  "bg-rose-100 text-rose-700",
-  "bg-sky-100 text-sky-700",
-];
+const photoTiles: Record<string, { sheet: "menu-a" | "menu-b"; position: string }> = {
+  menemen: { sheet: "menu-a", position: "left top" },
+  "chicken-saute": { sheet: "menu-a", position: "right top" },
+  "stuffed-courgette": { sheet: "menu-a", position: "left bottom" },
+  "spicy-lentil-soup": { sheet: "menu-a", position: "right bottom" },
+  "potato-omelette": { sheet: "menu-b", position: "left top" },
+  "pasta-with-yoghurt": { sheet: "menu-b", position: "right top" },
+  "kofte-with-rice": { sheet: "menu-b", position: "left bottom" },
+  "bean-stew": { sheet: "menu-b", position: "right bottom" },
+};
 
-function colourFor(dishId: string) {
-  const sum = [...dishId].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  return COLOURS[sum % COLOURS.length];
-}
+const sizes = {
+  small: "size-12 rounded-xl",
+  thumb: "size-19 rounded-2xl",
+  hero: "h-44 w-full rounded-3xl",
+  feature: "h-full w-full",
+};
 
-export function DishImage({ dishId, size = "thumb" }: { dishId: string; size?: "thumb" | "hero" }) {
+export function DishImage({ dishId, size = "thumb" }: { dishId: string; size?: keyof typeof sizes }) {
+  const photo = photoTiles[dishId];
+
   return (
-    <div
-      aria-hidden
-      className={`flex shrink-0 items-center justify-center ${colourFor(dishId)} ${
-        size === "hero" ? "h-44 w-full rounded-3xl" : "size-18 rounded-2xl"
-      }`}
-    >
-      <CookingPot className={size === "hero" ? "size-14" : "size-8"} strokeWidth={1.75} />
-    </div>
+    <span aria-hidden className={["relative grid shrink-0 place-items-center overflow-hidden bg-nutrition-50", sizes[size]].join(" ")}>
+      {photo ? (
+        <span
+          className="absolute inset-x-0 top-1/2 aspect-square -translate-y-1/2 bg-no-repeat"
+          style={{
+            backgroundImage: "url(/dish-photos/" + photo.sheet + ".webp)",
+            backgroundPosition: photo.position,
+            backgroundSize: "200% 200%",
+          }}
+        />
+      ) : (
+        <CookingPot className="size-7 text-nutrition-800" />
+      )}
+    </span>
   );
 }

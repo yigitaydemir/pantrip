@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSecretTaps } from "@/components/useSecretTaps";
-import { BellRing, ChefHat, ChevronRight, Settings } from "lucide-react";
+import { ArrowRight, BellRing, ChevronRight, Settings } from "lucide-react";
+import { DishImage } from "@/components/dishes/DishImage";
+import { DishSearch } from "@/components/dishes/DishSearch";
 import { Screen } from "@/components/layout/Screen";
 import { usePantryActions } from "@/components/pantry/usePantryActions";
-import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { StarIcon, StarToggle } from "@/components/ui/Star";
 import { useUi } from "@/components/ui/UiProvider";
@@ -46,16 +47,36 @@ export default function HomePage() {
         </Link>
       }
     >
-      <ButtonLink href="/tonight" size="lg" className="my-2" icon={<ChefHat aria-hidden className="size-6" />}>
-        What can I cook tonight?
-      </ButtonLink>
+      <DishSearch fromHome />
+
+      <Link
+        href="/tonight"
+        className="relative isolate flex min-h-32 items-center overflow-hidden rounded-3xl bg-brand-800 px-5 py-4 text-white shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+      >
+        <span
+          className="absolute inset-y-0 right-0 -z-10 w-[55%]"
+          style={{ maskImage: "linear-gradient(to right, transparent, black 62%)" }}
+          aria-hidden
+        >
+          <DishImage dishId="menemen" size="feature" />
+        </span>
+        <span className="flex max-w-[54%] flex-col gap-2 text-xl leading-tight font-semibold">
+          What can I cook tonight?
+          <ArrowRight aria-hidden className="size-5 text-brand-300" />
+        </span>
+      </Link>
 
       <Card>
-        <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold text-ink">
-          <StarIcon /> Use soon
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-x-2">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
+            <StarIcon /> Use soon
+          </h2>
+          <Link href="/pantry" className="-mr-2 flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-semibold text-brand-700 hover:bg-brand-50">
+            Open pantry <ChevronRight aria-hidden className="size-4" />
+          </Link>
+        </div>
         {starred.length === 0 ? (
-          <p className="py-2 text-base text-muted">Star items in your pantry to see them here</p>
+          <p className="py-2 text-base text-muted">Mark ingredients as “Use first” in your pantry to see them here.</p>
         ) : (
           <ul className="divide-y divide-line">
             {starred.map((p) => {

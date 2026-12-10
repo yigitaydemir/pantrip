@@ -20,6 +20,17 @@ function load(): AppState {
     if (raw) {
       const parsed = JSON.parse(raw) as AppState;
       if (parsed?.version === 1) {
+        // Earlier versions could save the US spelling as a separate custom item.
+        const legacyYogurt = parsed.pantry.find((item) => item.ingredientId === "custom:yogurt");
+        if (legacyYogurt) {
+          const yoghurt = parsed.pantry.find((item) => item.ingredientId === "yoghurt");
+          parsed.pantry = parsed.pantry.filter((item) => item !== legacyYogurt && item !== yoghurt);
+          parsed.pantry.push({
+            ingredientId: "yoghurt",
+            starred: legacyYogurt.starred || Boolean(yoghurt?.starred),
+            addedToday: legacyYogurt.addedToday || Boolean(yoghurt?.addedToday),
+          });
+        }
         // Lists saved before M3 had one optional `dishId` per item instead of `dishIds`.
         parsed.shoppingList = parsed.shoppingList.map((item) => {
           const old = item as typeof item & { dishId?: string };
